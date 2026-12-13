@@ -22,7 +22,13 @@ export class ReservationService {
   private discountPolicyDAO: DiscountPolicyDAO;
   private reservationDAO: ReservationDAO;
 
-  constructor({ screeningDAO, movieDAO, discountConditionDAO, discountPolicyDAO, reservationDAO }: ReservationServiceDeps) {
+  constructor({
+    screeningDAO,
+    movieDAO,
+    discountConditionDAO,
+    discountPolicyDAO,
+    reservationDAO,
+  }: ReservationServiceDeps) {
     this.screeningDAO = screeningDAO;
     this.movieDAO = movieDAO;
     this.discountConditionDAO = discountConditionDAO;
@@ -30,7 +36,11 @@ export class ReservationService {
     this.reservationDAO = reservationDAO;
   }
 
-  reserveScreening(customerId: number, screeningId: number, audienceCount: number): Reservation {
+  reserveScreening(
+    customerId: number,
+    screeningId: number,
+    audienceCount: number,
+  ): Reservation {
     const screening = this.screeningDAO.selectScreening(screeningId)!;
     const movie = this.movieDAO.selectMovie(screening.getMovieId())!;
     const policy = this.discountPolicyDAO.selectDiscountPolicy(movie.getId())!;
@@ -38,18 +48,34 @@ export class ReservationService {
 
     let fee: Money;
     if (found) {
-      fee = movie.getFee().minus(policy.calculateDiscount(movie));
+      fee = movie.getFee().minus(policy.calculateDiscount(movie.getFee()));
     } else {
       fee = movie.getFee();
     }
 
-    const reservation = this.makeReservation(customerId, screeningId, audienceCount, fee);
+    const reservation = this.makeReservation(
+      customerId,
+      screeningId,
+      audienceCount,
+      fee,
+    );
     this.reservationDAO.insert(reservation);
 
     return reservation;
   }
 
-  private makeReservation(customerId: number, screeningId: number, audienceCount: number, fee: Money): Reservation {
-    return new Reservation(null, customerId, screeningId, audienceCount, fee.times(audienceCount));
+  private makeReservation(
+    customerId: number,
+    screeningId: number,
+    audienceCount: number,
+    fee: Money,
+  ): Reservation {
+    return new Reservation(
+      null,
+      customerId,
+      screeningId,
+      audienceCount,
+      fee.times(audienceCount),
+    );
   }
 }

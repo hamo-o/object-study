@@ -59,11 +59,11 @@ export class DiscountPolicy {
     return false;
   }
 
-  calculateDiscount(movie: Movie): Money {
+  calculateDiscount(fee: Money): Money {
     if (this.isAmountPolicy()) {
       return this.amount as Money;
     } else if (this.isPercentPolicy()) {
-      return movie.getFee().times(this.percent as number);
+      return fee.times(this.percent as number);
     }
 
     return Money.ZERO;
