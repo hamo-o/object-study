@@ -1,5 +1,4 @@
 import { Money } from "../generic/Money";
-import { Movie } from "../domain/Movie";
 import { Reservation } from "../domain/Reservation";
 import { DiscountConditionDAO } from "../persistence/DiscountConditionDAO";
 import { DiscountPolicyDAO } from "../persistence/DiscountPolicyDAO";
@@ -44,10 +43,9 @@ export class ReservationService {
     const screening = this.screeningDAO.selectScreening(screeningId)!;
     const movie = this.movieDAO.selectMovie(screening.getMovieId())!;
     const policy = this.discountPolicyDAO.selectDiscountPolicy(movie.getId())!;
-    const found = policy.findDiscountCondition(screening);
 
     let fee: Money;
-    if (found) {
+    if (screening.isDiscounting(policy)) {
       fee = movie.getFee().minus(policy.calculateDiscount(movie.getFee()));
     } else {
       fee = movie.getFee();

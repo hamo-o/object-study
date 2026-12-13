@@ -1,5 +1,6 @@
 import { DayOfWeek } from "../generic/DayOfWeek";
 import { LocalTime } from "../generic/TimeInterval";
+import { DiscountPolicy } from "./DiscountPolicy";
 
 export class Screening {
   private id: number | null;
@@ -65,5 +66,9 @@ export class Screening {
       time >= startTime &&
       time <= endTime
     );
+  }
+
+  isDiscounting(policy: DiscountPolicy) {
+    return policy.findDiscountCondition(this);
   }
 }
