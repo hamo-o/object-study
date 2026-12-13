@@ -2,7 +2,7 @@ export abstract class InMemoryDAO<T> {
   private currentId: number;
   private readonly objects: T[] = [];
 
-  protected constructor() {
+  constructor() {
     this.currentId = 1;
   }
 
