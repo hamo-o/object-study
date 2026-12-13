@@ -2,84 +2,47 @@ import { DayOfWeek } from "../generic/DayOfWeek";
 import { LocalTime, TimeInterval } from "../generic/TimeInterval";
 import { Screening } from "./Screening";
 
-export enum ConditionType {
-  PERIOD_CONDITION = "PERIOD_CONDITION",
-  SEQUENCE_CONDITION = "SEQUENCE_CONDITION",
-  COMBINED_CONDITION = "COMBINED_CONDITION",
-}
-
-export class DiscountCondition {
+export abstract class DiscountCondition {
   private id: number | null;
   private policyId: number;
-  private conditionType: ConditionType;
+
+  constructor(id: number | null, policyId: number) {
+    this.id = id;
+    this.policyId = policyId;
+  }
+
+  abstract isSatisfiedBy(screening: Screening): boolean;
+
+  getPolicyId(): number {
+    return this.policyId;
+  }
+}
+
+export class PeriodDiscountCondition extends DiscountCondition {
   private dayOfWeek: DayOfWeek | null;
   private interval: TimeInterval | null;
-  private sequence: number | null;
 
   constructor(
     id: number | null,
     policyId: number,
-    conditionType: ConditionType,
-    dayOfWeek: DayOfWeek | null,
-    interval: TimeInterval | null,
-    sequence: number | null,
+    dayOfWeek: DayOfWeek,
+    startTime: LocalTime,
+    endTime: LocalTime,
   ) {
-    this.id = id;
-    this.policyId = policyId;
-    this.conditionType = conditionType;
+    super(id, policyId);
     this.dayOfWeek = dayOfWeek;
-    this.interval = interval;
-    this.sequence = sequence;
-  }
-
-  static of(
-    policyId: number,
-    conditionType: ConditionType,
-    dayOfWeek: DayOfWeek | null,
-    startTime: LocalTime | null,
-    endTime: LocalTime | null,
-    sequence: number | null,
-  ): DiscountCondition {
-    return new DiscountCondition(
-      null,
-      policyId,
-      conditionType,
-      dayOfWeek,
-      startTime !== null && endTime !== null
-        ? TimeInterval.of(startTime, endTime)
-        : null,
-      sequence,
-    );
+    this.interval = this.#calcInterval(startTime, endTime);
   }
 
   isSatisfiedBy(screening: Screening): boolean {
-    if (this.isPeriodCondition()) {
-      if (
-        this.isPlayedIn(screening)
-      ) {
-        return true;
-      }
-    } else if (this.isSequenceCondition()) {
-      if (this.sequence === screening.getSequence()) {
-        return true;
-      }
-    } else if (this.isCombinedCondition()) {
-      if (
-        this.isPlayedIn(screening) &&
-        this.sequence === screening.getSequence()
-      ) {
-        return true;
-      }
+    if (this.#isPlayedIn(screening)) {
+      return true;
     }
 
     return false;
   }
 
-  getPolicyId(): number {
-    return this.policyId;
-  }
-
-  private isPlayedIn(screening: Screening): boolean {
+  #isPlayedIn(screening: Screening): boolean {
     if (this.dayOfWeek === null || this.interval === null) {
       return false;
     }
@@ -91,15 +54,69 @@ export class DiscountCondition {
     );
   }
 
-  private isPeriodCondition(): boolean {
-    return ConditionType.PERIOD_CONDITION === this.conditionType;
+  #calcInterval(
+    startTime: LocalTime | null,
+    endTime: LocalTime | null,
+  ): TimeInterval | null {
+    if (startTime === null || endTime === null) return null;
+    const interval = new TimeInterval(startTime, endTime);
+
+    return interval;
+  }
+}
+
+export class SequenceDiscountCondition extends DiscountCondition {
+  protected sequence: number | null;
+
+  constructor(id: number | null, policyId: number, sequence: number | null) {
+    super(id, policyId);
+    this.sequence = sequence;
   }
 
-  private isSequenceCondition(): boolean {
-    return ConditionType.SEQUENCE_CONDITION === this.conditionType;
+  isSatisfiedBy(screening: Screening): boolean {
+    if (this.sequence === screening.getSequence()) {
+      return true;
+    }
+
+    return false;
+  }
+}
+
+export class CombinedDiscountCondition extends DiscountCondition {
+  private periodDiscountCondition: PeriodDiscountCondition;
+  private sequenceDiscountCondition: SequenceDiscountCondition;
+
+  constructor(
+    id: number | null,
+    policyId: number,
+    dayOfWeek: DayOfWeek,
+    startTime: LocalTime,
+    endTime: LocalTime,
+    sequence: number,
+  ) {
+    super(id, policyId);
+    this.periodDiscountCondition = new PeriodDiscountCondition(
+      id,
+      policyId,
+      dayOfWeek,
+      startTime,
+      endTime,
+    );
+    this.sequenceDiscountCondition = new SequenceDiscountCondition(
+      id,
+      policyId,
+      sequence,
+    );
   }
 
-  private isCombinedCondition(): boolean {
-    return ConditionType.COMBINED_CONDITION === this.conditionType;
+  isSatisfiedBy(screening: Screening): boolean {
+    if (
+      this.periodDiscountCondition.isSatisfiedBy(screening) &&
+      this.sequenceDiscountCondition.isSatisfiedBy(screening)
+    ) {
+      return true;
+    }
+
+    return false;
   }
 }

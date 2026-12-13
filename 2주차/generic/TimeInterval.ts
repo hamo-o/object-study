@@ -5,11 +5,7 @@ export class TimeInterval {
   private startTime: LocalTime;
   private endTime: LocalTime;
 
-  static of(startTime: LocalTime, endTime: LocalTime): TimeInterval {
-    return new TimeInterval(startTime, endTime);
-  }
-
-  private constructor(startTime: LocalTime, endTime: LocalTime) {
+  constructor(startTime: LocalTime, endTime: LocalTime) {
     this.startTime = startTime;
     this.endTime = endTime;
   }

@@ -1,6 +1,5 @@
 import { Money } from "../generic/Money";
 import { DiscountCondition } from "./DiscountCondition";
-import { Movie } from "./Movie";
 import { Screening } from "./Screening";
 
 export enum PolicyType {
@@ -32,23 +31,6 @@ export class DiscountPolicy {
     this.conditions = conditions;
   }
 
-  static of(
-    movieId: number,
-    policyType: PolicyType,
-    amount: Money | null,
-    percent: number | null,
-    conditions: DiscountCondition[] = [],
-  ): DiscountPolicy {
-    return new DiscountPolicy(
-      null,
-      movieId,
-      policyType,
-      amount,
-      percent,
-      conditions,
-    );
-  }
-
   findDiscountCondition(screening: Screening): boolean {
     for (const condition of this.conditions) {
       if (condition.isSatisfiedBy(screening)) {
@@ -62,7 +44,9 @@ export class DiscountPolicy {
   calculateDiscount(fee: Money): Money {
     if (this.isAmountPolicy()) {
       return this.amount as Money;
-    } else if (this.isPercentPolicy()) {
+    }
+
+    if (this.isPercentPolicy()) {
       return fee.times(this.percent as number);
     }
 
