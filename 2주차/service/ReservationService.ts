@@ -35,21 +35,23 @@ export class ReservationService {
     this.reservationDAO = reservationDAO;
   }
 
+  #calcFee(screeningId: number): Money {
+    const screening = this.screeningDAO.selectScreening(screeningId)!;
+    const movie = this.movieDAO.selectMovie(screening.getMovieId())!;
+    const policy = this.discountPolicyDAO.selectDiscountPolicy(movie.getId())!;
+
+    if (screening.isDiscounting(policy)) {
+      return movie.getFee().minus(policy.calculateDiscount(movie.getFee()));
+    }
+    return movie.getFee();
+  }
+
   reserveScreening(
     customerId: number,
     screeningId: number,
     audienceCount: number,
   ): Reservation {
-    const screening = this.screeningDAO.selectScreening(screeningId)!;
-    const movie = this.movieDAO.selectMovie(screening.getMovieId())!;
-    const policy = this.discountPolicyDAO.selectDiscountPolicy(movie.getId())!;
-
-    let fee: Money;
-    if (screening.isDiscounting(policy)) {
-      fee = movie.getFee().minus(policy.calculateDiscount(movie.getFee()));
-    } else {
-      fee = movie.getFee();
-    }
+    const fee = this.#calcFee(screeningId);
 
     const reservation = this.makeReservation(
       customerId,
