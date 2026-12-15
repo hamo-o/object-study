@@ -7,6 +7,7 @@ import { Movie } from "./domain/Movie";
 import { Screening } from "./domain/Screening";
 import { DayOfWeek } from "./generic/DayOfWeek";
 import { Money } from "./generic/Money";
+import { TimeInterval } from "./generic/TimeInterval";
 import { DiscountConditionMemoryDAO } from "./persistence/memory/DiscountConditionMemoryDAO";
 import { DiscountPolicyMemoryDAO } from "./persistence/memory/DiscountPolicyMemoryDAO";
 import { MovieMemoryDAO } from "./persistence/memory/MovieMemoryDAO";
@@ -53,8 +54,7 @@ export class Main {
         null,
         discountPolicy.getId(),
         DayOfWeek.MONDAY,
-        "10:00",
-        "12:00",
+        new TimeInterval("10:00", "12:00"),
       ),
     );
     this.discountConditionDAO.insert(
@@ -62,8 +62,7 @@ export class Main {
         null,
         discountPolicy.getId(),
         DayOfWeek.WEDNESDAY,
-        "18:00",
-        "21:00",
+        new TimeInterval("18:00", "21:00"),
       ),
     );
 

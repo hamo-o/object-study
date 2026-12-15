@@ -20,18 +20,17 @@ export abstract class DiscountCondition {
 
 export class PeriodDiscountCondition extends DiscountCondition {
   private dayOfWeek: DayOfWeek | null;
-  private interval: TimeInterval | null;
+  private interval: TimeInterval;
 
   constructor(
     id: number | null,
     policyId: number,
     dayOfWeek: DayOfWeek,
-    startTime: LocalTime,
-    endTime: LocalTime,
+    interval: TimeInterval,
   ) {
     super(id, policyId);
     this.dayOfWeek = dayOfWeek;
-    this.interval = this.#calcInterval(startTime, endTime);
+    this.interval = interval;
   }
 
   isSatisfiedBy(screening: Screening): boolean {
@@ -52,16 +51,6 @@ export class PeriodDiscountCondition extends DiscountCondition {
       this.interval.getStartTime(),
       this.interval.getEndTime(),
     );
-  }
-
-  #calcInterval(
-    startTime: LocalTime | null,
-    endTime: LocalTime | null,
-  ): TimeInterval | null {
-    if (startTime === null || endTime === null) return null;
-    const interval = new TimeInterval(startTime, endTime);
-
-    return interval;
   }
 }
 
@@ -90,8 +79,7 @@ export class CombinedDiscountCondition extends DiscountCondition {
     id: number | null,
     policyId: number,
     dayOfWeek: DayOfWeek,
-    startTime: LocalTime,
-    endTime: LocalTime,
+    interval: TimeInterval,
     sequence: number,
   ) {
     super(id, policyId);
@@ -99,8 +87,7 @@ export class CombinedDiscountCondition extends DiscountCondition {
       id,
       policyId,
       dayOfWeek,
-      startTime,
-      endTime,
+      interval,
     );
     this.sequenceDiscountCondition = new SequenceDiscountCondition(
       id,
