@@ -2,7 +2,7 @@ import {
   SequenceDiscountCondition,
   PeriodDiscountCondition,
 } from "./domain/DiscountCondition";
-import { DiscountPolicy, PolicyType } from "./domain/DiscountPolicy";
+import { AmountDiscountPolicy } from "./domain/DiscountPolicy";
 import { Movie } from "./domain/Movie";
 import { Screening } from "./domain/Screening";
 import { DayOfWeek } from "./generic/DayOfWeek";
@@ -35,12 +35,10 @@ export class Main {
     const movie = new Movie(null, "한산", 150, Money.wons(10000));
     this.movieDAO.insert(movie);
 
-    const discountPolicy = new DiscountPolicy(
+    const discountPolicy = new AmountDiscountPolicy(
       null,
       movie.getId(),
-      PolicyType.AMOUNT_POLICY,
       Money.wons(1000),
-      null,
     );
     this.discountPolicyDAO.insert(discountPolicy);
 

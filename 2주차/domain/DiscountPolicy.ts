@@ -2,32 +2,18 @@ import { Money } from "../generic/Money";
 import { DiscountCondition } from "./DiscountCondition";
 import { Screening } from "./Screening";
 
-export enum PolicyType {
-  PERCENT_POLICY = "PERCENT_POLICY",
-  AMOUNT_POLICY = "AMOUNT_POLICY",
-}
-
-export class DiscountPolicy {
+export abstract class DiscountPolicy {
   private id: number | null;
   private movieId: number;
-  private policyType: PolicyType;
-  private amount: Money | null;
-  private percent: number | null;
   private conditions: DiscountCondition[];
 
   constructor(
     id: number | null,
     movieId: number,
-    policyType: PolicyType,
-    amount: Money | null,
-    percent: number | null,
     conditions: DiscountCondition[] = [],
   ) {
     this.id = id;
     this.movieId = movieId;
-    this.policyType = policyType;
-    this.amount = amount;
-    this.percent = percent;
     this.conditions = conditions;
   }
 
@@ -41,17 +27,7 @@ export class DiscountPolicy {
     return false;
   }
 
-  calculateDiscount(fee: Money): Money {
-    if (this.isAmountPolicy()) {
-      return this.amount as Money;
-    }
-
-    if (this.isPercentPolicy()) {
-      return fee.times(this.percent as number);
-    }
-
-    return Money.ZERO;
-  }
+  abstract calculateDiscount(fee: Money): Money;
 
   getId(): number {
     return this.id as number;
@@ -64,12 +40,41 @@ export class DiscountPolicy {
   setDiscountConditions(conditions: DiscountCondition[]): void {
     this.conditions = conditions;
   }
+}
+export class AmountDiscountPolicy extends DiscountPolicy {
+  private amount: Money | null;
 
-  private isAmountPolicy(): boolean {
-    return PolicyType.AMOUNT_POLICY === this.policyType;
+  constructor(
+    id: number | null,
+    movieId: number,
+    amount: Money | null,
+    conditions: DiscountCondition[] = [],
+  ) {
+    super(id, movieId, conditions);
+    this.amount = amount;
   }
 
-  private isPercentPolicy(): boolean {
-    return PolicyType.PERCENT_POLICY === this.policyType;
+  calculateDiscount(): Money {
+    if (!this.amount) return Money.ZERO;
+    return this.amount;
+  }
+}
+
+export class PercentDiscountPolicy extends DiscountPolicy {
+  private percent: number | null;
+
+  constructor(
+    id: number | null,
+    movieId: number,
+    percent: number | null,
+    conditions: DiscountCondition[] = [],
+  ) {
+    super(id, movieId, conditions);
+    this.percent = percent;
+  }
+
+  calculateDiscount(fee: Money): Money {
+    if (!this.percent) return Money.ZERO;
+    return fee.times(this.percent);
   }
 }
